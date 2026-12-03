@@ -2,15 +2,13 @@
 
 The step 5 comparison flags a phoneme whenever the model's single best symbol differs from the
 reference; that gives many false alarms (step 6). Here a classifier learns from the experts'
-labels when a difference is a real error. Its inputs per reference phoneme:
+labels when a difference is a real error. Its inputs per reference phoneme are described in
+voxrecte/classifier.py.
 
-  - GOP features from the model's frame posteriors (voxrecte/gop.py): how probable the expected
-    sound is, how strong the best competitor is, durations;
-  - context: the phoneme, stress, position in the word, the scores of the neighbouring phonemes
-    and the recording's overall level (speakers and recording conditions differ);
-  - what the step 5 comparison did with the phoneme (match, accepted, substitution, deletion).
-
-Target: the step 6 main definition, >= 3 of 5 experts scored the phoneme 0.
+Target (--target): by default the step 6 main definition, >= 3 of 5 experts scored the phoneme 0
+(majority_wrong). majority_not_correct (>= 3 of 5 scored 0 or 1) also counts clearly accented
+phonemes; it is closer to labels that mark every audible replacement (e.g. a phonetician's
+transcription, or replacements such as TH -> T that speechocean762 experts rarely scored 0 by majority).
 
 Protocol (the test split is used once, at the end)
   1. Model choice and threshold: 5-fold cross-validation on the training split, folds split by
@@ -25,6 +23,7 @@ Input:   data/posteriors/speechocean762_class_scores.npz (extract_class_scores.p
          data/speechocean762/resource/scores.json and scores-detail.json
 Outputs: outputs/error_classifier_metrics.json   model choice, thresholds, test metrics, feature importance
          data/models/error_classifier.joblib     trained model (not tracked by git)
+         (other targets: error_classifier_<target>_metrics.json and error_classifier_<target>.joblib)
 """
 
 import argparse
@@ -44,26 +43,19 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from voxrecte.evaluation import (
-    DEFINITIONS, MAJORITY, PhoneOutcome, detection_scores, evaluate_utterance, expert_vs_rest, is_majority_wrong,
+    DEFINITIONS, PhoneOutcome, detection_scores, evaluate_utterance, expert_vs_rest,
+)
+from voxrecte.classifier import (
+    CATEGORICAL_FEATURES, DEFAULT_TARGET, FEATURES, NUMERIC_FEATURES, TARGETS, feature_rows, model_file,
 )
 from voxrecte.files import write_json
 from voxrecte.gop import PhoneEvidence, phone_evidence
 from voxrecte.paths import DATA_DIR, OUTPUTS_DIR, class_scores_path, corpus_dir, models_dir
-from voxrecte.phonemes import PHONEMES
 from voxrecte.rules import build_reference, reference_variants
 from voxrecte.speechocean import load_predictions, load_scores, read_manifest
 
 SEED = 0
 N_FOLDS = 5
-SYSTEM_KINDS = ("match", "accepted", "substitution", "deletion")
-WORD_POSITIONS = ("single", "first", "middle", "last")
-
-NUMERIC_FEATURES = [
-    "accepted_mean", "accepted_peak", "own_peak", "competitor_peak", "margin", "blank_mean", "frames", "window",
-    "prev_margin", "next_margin", "utt_margin_median", "utt_flag_rate",
-]
-CATEGORICAL_FEATURES = ["phoneme", "system", "stress", "word_position"]
-FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
 
 # --- data ------------------------------------------------------------------------------------------
@@ -71,8 +63,9 @@ FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 class PhoneTable:
     """Feature matrix, labels and phoneme outcomes of one split, row-aligned."""
 
-    def __init__(self):
-        """Start empty; rows are added per recording."""
+    def __init__(self, target: str = DEFAULT_TARGET):
+        """Start empty; rows are added per recording. target: a key of DEFINITIONS (the label)."""
+        self.target = DEFINITIONS[target][1]
         self.rows: list[list[float]] = []
         self.phones: list[PhoneOutcome] = []
         self.speakers: list[str] = []
@@ -81,22 +74,10 @@ class PhoneTable:
     def add_recording(self, phones: list[PhoneOutcome], evidence: list[PhoneEvidence], reference,
                       word_lengths: list[int], speaker: str, age_group: str) -> None:
         """Append one row per reference phoneme of a recording."""
-        margins = [e.margin for e in evidence]
-        utt_margin = float(np.median(margins))
-        utt_flag_rate = float(np.mean([p.flagged for p in phones]))
-        position_in_word = _positions_in_word(reference, word_lengths)
-        for k, (phone, ev, ref) in enumerate(zip(phones, evidence, reference)):
-            self.rows.append([
-                ev.accepted_mean, ev.accepted_peak, ev.own_peak, ev.competitor_peak, ev.margin, ev.blank_mean,
-                ev.frames, ev.window,
-                margins[k - 1] if k else utt_margin, margins[k + 1] if k + 1 < len(margins) else utt_margin,
-                utt_margin, utt_flag_rate,
-                PHONEMES.index(ref.phoneme), SYSTEM_KINDS.index(phone.system),
-                -1 if ref.stress is None else ref.stress, WORD_POSITIONS.index(position_in_word[k]),
-            ])
-            self.phones.append(phone)
-            self.speakers.append(speaker)
-            self.age_groups.append(age_group)
+        self.rows += feature_rows(evidence, reference, word_lengths, [p.system for p in phones])
+        self.phones += phones
+        self.speakers += [speaker] * len(phones)
+        self.age_groups += [age_group] * len(phones)
 
     @property
     def x(self) -> np.ndarray:
@@ -105,8 +86,8 @@ class PhoneTable:
 
     @property
     def y(self) -> np.ndarray:
-        """Main-definition labels: >= 3 of 5 experts scored the phoneme 0."""
-        return np.array([is_majority_wrong(p) for p in self.phones])
+        """Labels under the target definition (by default >= 3 of 5 experts scored the phoneme 0)."""
+        return np.array([bool(self.target(p)) for p in self.phones])
 
     @property
     def baseline(self) -> np.ndarray:
@@ -114,18 +95,7 @@ class PhoneTable:
         return np.array([p.flagged for p in self.phones])
 
 
-def _positions_in_word(reference, word_lengths: list[int]) -> list[str]:
-    """'single' / 'first' / 'middle' / 'last' for every reference phoneme."""
-    positions, seen = [], defaultdict(int)
-    for ref in reference:
-        index, length = seen[ref.word_index], word_lengths[ref.word_index]
-        seen[ref.word_index] += 1
-        positions.append("single" if length == 1 else "first" if index == 0
-                         else "last" if index == length - 1 else "middle")
-    return positions
-
-
-def build_tables(data_dir: Path) -> tuple[dict[str, PhoneTable], int]:
+def build_tables(data_dir: Path, target: str = DEFAULT_TARGET) -> tuple[dict[str, PhoneTable], int]:
     """Phone tables for train and test; returns them and the number of recordings skipped."""
     manifest = read_manifest()
     scores = load_scores(data_dir)
@@ -134,7 +104,7 @@ def build_tables(data_dir: Path) -> tuple[dict[str, PhoneTable], int]:
     predictions = load_predictions(data_dir)
     class_scores = np.load(class_scores_path(data_dir))
 
-    tables, skipped = {"train": PhoneTable(), "test": PhoneTable()}, 0
+    tables, skipped = {"train": PhoneTable(target), "test": PhoneTable(target)}, 0
     for row in manifest:
         utt_id, words = row["utt_id"], scores[row["utt_id"]]["words"]
         reference = build_reference(words, variants)
@@ -200,7 +170,7 @@ def detection_report(table: PhoneTable, flags: np.ndarray) -> dict:
         "flag_rate_by_wrong_votes": {k: round(100 * float(np.mean(v)), 1) for k, v in sorted(by_votes.items())},
         "expert_vs_rest": expert_vs_rest(phones, flagged)["system"],
         "age_groups": {group: detection_scores([p for p, g in zip(phones, table.age_groups) if g == group],
-                                               is_majority_wrong, flagged).as_dict()
+                                               table.target, flagged).as_dict()
                        for group in ("adult", "child")},
     }
 
@@ -217,13 +187,15 @@ def main():
     """Choose a model by cross-validation on train, then evaluate it once on test."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    parser.add_argument("--target", choices=TARGETS, default=DEFAULT_TARGET, help="label definition to learn")
     args = parser.parse_args()
+    target_label, target_rule = DEFINITIONS[args.target]
 
-    tables, skipped = build_tables(args.data_dir)
+    tables, skipped = build_tables(args.data_dir, args.target)
     train, test = tables["train"], tables["test"]
     print(f"phonemes: train {len(train.rows)}, test {len(test.rows)}; recordings not aligned: {skipped}")
 
-    baseline_train = detection_scores(train.phones, is_majority_wrong)
+    baseline_train = detection_scores(train.phones, target_rule)
     cv = {}
     for name, model in candidate_models().items():
         probabilities = out_of_fold(model, train)
@@ -241,7 +213,7 @@ def main():
                                                         **detection_report(test, probabilities >= cut)}
 
     metrics = {
-        "target": f">= {MAJORITY} of 5 experts scored the phoneme 0",
+        "target": target_label,
         "features": {"numeric": NUMERIC_FEATURES, "categorical": CATEGORICAL_FEATURES},
         "data": {"train_phonemes": len(train.rows), "test_phonemes": len(test.rows),
                  "train_errors": int(train.y.sum()), "test_errors": int(test.y.sum()),
@@ -254,13 +226,14 @@ def main():
                  **test_results},
         "feature_importance": feature_importance(model, test),
     }
-    write_json(OUTPUTS_DIR / "error_classifier_metrics.json", metrics)
-    models_dir(args.data_dir).mkdir(parents=True, exist_ok=True)
-    joblib.dump({"model": model, "features": FEATURES, "thresholds": cv[chosen]["thresholds"]},
-                models_dir(args.data_dir) / "error_classifier.joblib")
+    model_path = models_dir(args.data_dir) / model_file(args.target)
+    write_json(OUTPUTS_DIR / model_path.name.replace(".joblib", "_metrics.json"), metrics)
+    model_path.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump({"model": model, "features": FEATURES, "thresholds": cv[chosen]["thresholds"],
+                 "target": args.target}, model_path)
 
     for name, result in test_results.items():
-        d = result["detection"]["majority_wrong"]
+        d = result["detection"][args.target]
         print(f"test {name}: P={d['precision']:.3f} R={d['recall']:.3f} F1={d['f1']:.3f} "
               f"FA={d['false_alarm_rate']:.3f}")
 

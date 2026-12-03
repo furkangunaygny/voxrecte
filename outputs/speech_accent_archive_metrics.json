@@ -1,0 +1,397 @@
+{
+  "labels": "narrow IPA transcription of the Speech Accent Archive (one transcriber per sample), reduced to the common phoneme set; substitution or deletion = error",
+  "paragraph": "Please call Stella. Ask her to bring these things with her from the store: Six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob. We also need a small plastic snake and a big toy frog for the kids. She can scoop these things into three red bags, and we will go meet her Wednesday at the train station.",
+  "excluded_speakers": {
+    "turkey": 19
+  },
+  "classifiers": {
+    "majority_wrong": {
+      "thresholds": {
+        "best_f1": 0.2638302577921387,
+        "baseline_recall": 0.08210207497955854
+      }
+    },
+    "majority_not_correct": {
+      "thresholds": {
+        "best_f1": 0.2876863909292663,
+        "baseline_recall": 0.09123221147169239
+      }
+    }
+  },
+  "groups": {
+    "turkish": {
+      "speakers": 23,
+      "phonemes": 5060,
+      "labelled_error_rate": 0.1854,
+      "average_precision": {
+        "majority_wrong": 0.3996,
+        "majority_not_correct": 0.4844
+      },
+      "detectors": {
+        "step5_comparison": {
+          "flag_rate": 0.1589,
+          "all": {
+            "tp": 425,
+            "fp": 379,
+            "fn": 513,
+            "tn": 3743,
+            "precision": 0.5286,
+            "recall": 0.4531,
+            "f1": 0.4879,
+            "false_alarm_rate": 0.0919
+          },
+          "consonants": {
+            "tp": 336,
+            "fp": 188,
+            "fn": 352,
+            "tn": 2413,
+            "precision": 0.6412,
+            "recall": 0.4884,
+            "f1": 0.5545,
+            "false_alarm_rate": 0.0723
+          },
+          "vowels": {
+            "tp": 89,
+            "fp": 191,
+            "fn": 161,
+            "tn": 1330,
+            "precision": 0.3179,
+            "recall": 0.356,
+            "f1": 0.3358,
+            "false_alarm_rate": 0.1256
+          }
+        },
+        "classifier_majority_wrong_best_f1": {
+          "flag_rate": 0.0042,
+          "all": {
+            "tp": 18,
+            "fp": 3,
+            "fn": 920,
+            "tn": 4119,
+            "precision": 0.8571,
+            "recall": 0.0192,
+            "f1": 0.0375,
+            "false_alarm_rate": 0.0007
+          },
+          "consonants": {
+            "tp": 13,
+            "fp": 2,
+            "fn": 675,
+            "tn": 2599,
+            "precision": 0.8667,
+            "recall": 0.0189,
+            "f1": 0.037,
+            "false_alarm_rate": 0.0008
+          },
+          "vowels": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 245,
+            "tn": 1520,
+            "precision": 0.8333,
+            "recall": 0.02,
+            "f1": 0.0391,
+            "false_alarm_rate": 0.0007
+          }
+        },
+        "classifier_majority_wrong_baseline_recall": {
+          "flag_rate": 0.0194,
+          "all": {
+            "tp": 68,
+            "fp": 30,
+            "fn": 870,
+            "tn": 4092,
+            "precision": 0.6939,
+            "recall": 0.0725,
+            "f1": 0.1313,
+            "false_alarm_rate": 0.0073
+          },
+          "consonants": {
+            "tp": 51,
+            "fp": 10,
+            "fn": 637,
+            "tn": 2591,
+            "precision": 0.8361,
+            "recall": 0.0741,
+            "f1": 0.1362,
+            "false_alarm_rate": 0.0038
+          },
+          "vowels": {
+            "tp": 17,
+            "fp": 20,
+            "fn": 233,
+            "tn": 1501,
+            "precision": 0.4595,
+            "recall": 0.068,
+            "f1": 0.1185,
+            "false_alarm_rate": 0.0131
+          }
+        },
+        "classifier_majority_not_correct_best_f1": {
+          "flag_rate": 0.0067,
+          "all": {
+            "tp": 29,
+            "fp": 5,
+            "fn": 909,
+            "tn": 4117,
+            "precision": 0.8529,
+            "recall": 0.0309,
+            "f1": 0.0597,
+            "false_alarm_rate": 0.0012
+          },
+          "consonants": {
+            "tp": 21,
+            "fp": 3,
+            "fn": 667,
+            "tn": 2598,
+            "precision": 0.875,
+            "recall": 0.0305,
+            "f1": 0.059,
+            "false_alarm_rate": 0.0012
+          },
+          "vowels": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 242,
+            "tn": 1519,
+            "precision": 0.8,
+            "recall": 0.032,
+            "f1": 0.0615,
+            "false_alarm_rate": 0.0013
+          }
+        },
+        "classifier_majority_not_correct_baseline_recall": {
+          "flag_rate": 0.0292,
+          "all": {
+            "tp": 99,
+            "fp": 49,
+            "fn": 839,
+            "tn": 4073,
+            "precision": 0.6689,
+            "recall": 0.1055,
+            "f1": 0.1823,
+            "false_alarm_rate": 0.0119
+          },
+          "consonants": {
+            "tp": 75,
+            "fp": 20,
+            "fn": 613,
+            "tn": 2581,
+            "precision": 0.7895,
+            "recall": 0.109,
+            "f1": 0.1916,
+            "false_alarm_rate": 0.0077
+          },
+          "vowels": {
+            "tp": 24,
+            "fp": 29,
+            "fn": 226,
+            "tn": 1492,
+            "precision": 0.4528,
+            "recall": 0.096,
+            "f1": 0.1584,
+            "false_alarm_rate": 0.0191
+          }
+        }
+      }
+    },
+    "english_control": {
+      "speakers": 20,
+      "phonemes": 4400,
+      "labelled_error_rate": 0.0677,
+      "average_precision": {
+        "majority_wrong": 0.372,
+        "majority_not_correct": 0.2929
+      },
+      "detectors": {
+        "step5_comparison": {
+          "flag_rate": 0.0543,
+          "all": {
+            "tp": 107,
+            "fp": 132,
+            "fn": 191,
+            "tn": 3970,
+            "precision": 0.4477,
+            "recall": 0.3591,
+            "f1": 0.3985,
+            "false_alarm_rate": 0.0322
+          },
+          "consonants": {
+            "tp": 66,
+            "fp": 77,
+            "fn": 80,
+            "tn": 2637,
+            "precision": 0.4615,
+            "recall": 0.4521,
+            "f1": 0.4567,
+            "false_alarm_rate": 0.0284
+          },
+          "vowels": {
+            "tp": 41,
+            "fp": 55,
+            "fn": 111,
+            "tn": 1333,
+            "precision": 0.4271,
+            "recall": 0.2697,
+            "f1": 0.3306,
+            "false_alarm_rate": 0.0396
+          }
+        },
+        "classifier_majority_wrong_best_f1": {
+          "flag_rate": 0.0002,
+          "all": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 297,
+            "tn": 4102,
+            "precision": 1.0,
+            "recall": 0.0034,
+            "f1": 0.0067,
+            "false_alarm_rate": 0.0
+          },
+          "consonants": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 146,
+            "tn": 2714,
+            "precision": NaN,
+            "recall": 0.0,
+            "f1": NaN,
+            "false_alarm_rate": 0.0
+          },
+          "vowels": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 151,
+            "tn": 1388,
+            "precision": 1.0,
+            "recall": 0.0066,
+            "f1": 0.0131,
+            "false_alarm_rate": 0.0
+          }
+        },
+        "classifier_majority_wrong_baseline_recall": {
+          "flag_rate": 0.0016,
+          "all": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 293,
+            "tn": 4100,
+            "precision": 0.7143,
+            "recall": 0.0168,
+            "f1": 0.0328,
+            "false_alarm_rate": 0.0005
+          },
+          "consonants": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 145,
+            "tn": 2714,
+            "precision": 1.0,
+            "recall": 0.0068,
+            "f1": 0.0136,
+            "false_alarm_rate": 0.0
+          },
+          "vowels": {
+            "tp": 4,
+            "fp": 2,
+            "fn": 148,
+            "tn": 1386,
+            "precision": 0.6667,
+            "recall": 0.0263,
+            "f1": 0.0506,
+            "false_alarm_rate": 0.0014
+          }
+        },
+        "classifier_majority_not_correct_best_f1": {
+          "flag_rate": 0.0,
+          "all": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 298,
+            "tn": 4102,
+            "precision": NaN,
+            "recall": 0.0,
+            "f1": NaN,
+            "false_alarm_rate": 0.0
+          },
+          "consonants": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 146,
+            "tn": 2714,
+            "precision": NaN,
+            "recall": 0.0,
+            "f1": NaN,
+            "false_alarm_rate": 0.0
+          },
+          "vowels": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 152,
+            "tn": 1388,
+            "precision": NaN,
+            "recall": 0.0,
+            "f1": NaN,
+            "false_alarm_rate": 0.0
+          }
+        },
+        "classifier_majority_not_correct_baseline_recall": {
+          "flag_rate": 0.0039,
+          "all": {
+            "tp": 13,
+            "fp": 4,
+            "fn": 285,
+            "tn": 4098,
+            "precision": 0.7647,
+            "recall": 0.0436,
+            "f1": 0.0825,
+            "false_alarm_rate": 0.001
+          },
+          "consonants": {
+            "tp": 5,
+            "fp": 2,
+            "fn": 141,
+            "tn": 2712,
+            "precision": 0.7143,
+            "recall": 0.0342,
+            "f1": 0.0654,
+            "false_alarm_rate": 0.0007
+          },
+          "vowels": {
+            "tp": 8,
+            "fp": 2,
+            "fn": 144,
+            "tn": 1386,
+            "precision": 0.8,
+            "recall": 0.0526,
+            "f1": 0.0988,
+            "false_alarm_rate": 0.0014
+          }
+        }
+      }
+    }
+  },
+  "turkish_speaker_level_correlation_with_labelled_error_rate": {
+    "step5_comparison": {
+      "spearman": 0.637,
+      "p_value": 0.0011
+    },
+    "classifier_majority_wrong_best_f1": {
+      "spearman": 0.532,
+      "p_value": 0.009
+    },
+    "classifier_majority_wrong_baseline_recall": {
+      "spearman": 0.674,
+      "p_value": 0.0004
+    },
+    "classifier_majority_not_correct_best_f1": {
+      "spearman": 0.673,
+      "p_value": 0.0004
+    },
+    "classifier_majority_not_correct_baseline_recall": {
+      "spearman": 0.68,
+      "p_value": 0.0004
+    }
+  }
+}

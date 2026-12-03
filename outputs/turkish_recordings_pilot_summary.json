@@ -1,0 +1,81 @@
+{
+  "note": "no expert labels yet: flag rates, not accuracy",
+  "speakers": 3,
+  "recordings": 15,
+  "planned": 15,
+  "phonemes": 525,
+  "flagged": {
+    "step5_comparison": {
+      "count": 48,
+      "rate": 0.0914
+    },
+    "classifier_majority_wrong_best_f1": {
+      "count": 0,
+      "rate": 0.0
+    },
+    "classifier_majority_wrong_baseline_recall": {
+      "count": 4,
+      "rate": 0.0076
+    },
+    "classifier_majority_not_correct_best_f1": {
+      "count": 0,
+      "rate": 0.0
+    },
+    "classifier_majority_not_correct_baseline_recall": {
+      "count": 9,
+      "rate": 0.0171
+    }
+  },
+  "most_common_differences": [
+    {
+      "target": "IH",
+      "heard": "(silme)",
+      "count": 4
+    },
+    {
+      "target": "OY",
+      "heard": "AO",
+      "count": 3
+    },
+    {
+      "target": "EH",
+      "heard": "(silme)",
+      "count": 3
+    },
+    {
+      "target": "S",
+      "heard": "Z",
+      "count": 3
+    },
+    {
+      "target": "IH",
+      "heard": "EH",
+      "count": 3
+    },
+    {
+      "target": "W",
+      "heard": "V",
+      "count": 3
+    },
+    {
+      "target": "UH",
+      "heard": "UW",
+      "count": 3
+    },
+    {
+      "target": "AE",
+      "heard": "EH",
+      "count": 2
+    },
+    {
+      "target": "TH",
+      "heard": "T",
+      "count": 2
+    },
+    {
+      "target": "L",
+      "heard": "(silme)",
+      "count": 2
+    }
+  ]
+}

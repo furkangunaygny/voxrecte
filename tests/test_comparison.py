@@ -70,5 +70,35 @@ class Compare(unittest.TestCase):
             self.assertIn(word, text)
 
 
+class CompareWithClassifier(unittest.TestCase):
+    """Decisions taken from the classifier's error probabilities."""
+
+    def setUp(self):
+        self.words, self.variants = target_words("NOT HERE THINK", LEXICON)
+        # reference: N AH T | HH IH R | TH IH NG K; model: NOT via R8, THINK with TH -> S
+        self.ipa = "n ɑː t h ɪɹ s ɪ ŋ k"
+
+    def result(self, probabilities):
+        return compare(self.ipa, self.words, self.variants, probabilities, threshold=0.5)
+
+    def test_unconfirmed_difference_is_not_an_error(self):
+        result = self.result([0.0] * 10)
+        think = result["words"][2]
+        self.assertEqual(think["status"], STATUS_CORRECT)
+        self.assertEqual([(d["expected"], d["heard"]) for d in think["not_confirmed"]], [("TH", "S")])
+        self.assertEqual((result["summary"]["possible_errors"], result["summary"]["not_confirmed"]), (0, 1))
+
+    def test_confirmed_difference_and_weak_match(self):
+        probabilities = [0.0] * 10
+        probabilities[6] = 0.9  # TH (substituted by S)
+        probabilities[4] = 0.7  # IH of HERE (matched, but weak)
+        result = self.result(probabilities)
+        here, think = result["words"][1], result["words"][2]
+        self.assertEqual([(d["type"], d["expected"]) for d in here["possible_errors"]], [("zayıf telaffuz", "IH")])
+        self.assertEqual(describe_difference(think["possible_errors"][0]), "TH yerine S (model: s), hata olasılığı %90")
+        self.assertEqual(result["summary"]["method"], "classifier")
+        self.assertIn("eşik %50", format_result("not here think", result))
+
+
 if __name__ == "__main__":
     unittest.main()

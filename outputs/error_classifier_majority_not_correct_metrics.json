@@ -1,0 +1,381 @@
+{
+  "target": ">= 3 of 5 experts scored 0 or 1",
+  "features": {
+    "numeric": [
+      "accepted_mean",
+      "accepted_peak",
+      "own_peak",
+      "competitor_peak",
+      "margin",
+      "blank_mean",
+      "frames",
+      "window",
+      "prev_margin",
+      "next_margin",
+      "utt_margin_median",
+      "utt_flag_rate"
+    ],
+    "categorical": [
+      "phoneme",
+      "system",
+      "stress",
+      "word_position"
+    ]
+  },
+  "data": {
+    "train_phonemes": 47076,
+    "test_phonemes": 47369,
+    "train_errors": 2837,
+    "test_errors": 2253,
+    "recordings_not_aligned": 0
+  },
+  "cross_validation": {
+    "folds": 5,
+    "split_by": "speaker",
+    "models": {
+      "logistic_regression": {
+        "average_precision": 0.5306,
+        "roc_auc": 0.9287,
+        "thresholds": {
+          "best_f1": 0.2232450611917113,
+          "baseline_recall": 0.08917938860091904
+        }
+      },
+      "gradient_boosting": {
+        "average_precision": 0.5958,
+        "roc_auc": 0.9401,
+        "thresholds": {
+          "best_f1": 0.2876863909292663,
+          "baseline_recall": 0.09123221147169239
+        }
+      }
+    },
+    "chosen": "gradient_boosting",
+    "step5_train_recall": 0.8072
+  },
+  "test": {
+    "average_precision": 0.5034,
+    "roc_auc": 0.9294,
+    "step5_comparison_average_precision": 0.1387,
+    "step5_comparison": {
+      "detection": {
+        "majority_wrong": {
+          "definition": ">= 3 of 5 experts scored 0 (main definition)",
+          "tp": 1637,
+          "fp": 10238,
+          "fn": 313,
+          "tn": 35181,
+          "precision": 0.1379,
+          "recall": 0.8395,
+          "f1": 0.2368,
+          "false_alarm_rate": 0.2254
+        },
+        "majority_wrong_vs_all_correct": {
+          "definition": ">= 3 of 5 experts scored 0, against phonemes all 5 scored 2 (others left out)",
+          "tp": 1637,
+          "fp": 7182,
+          "fn": 313,
+          "tn": 31313,
+          "precision": 0.1856,
+          "recall": 0.8395,
+          "f1": 0.304,
+          "false_alarm_rate": 0.1866
+        },
+        "any_wrong": {
+          "definition": ">= 1 of 5 experts scored 0",
+          "tp": 3446,
+          "fp": 8429,
+          "fn": 1805,
+          "tn": 33689,
+          "precision": 0.2902,
+          "recall": 0.6563,
+          "f1": 0.4024,
+          "false_alarm_rate": 0.2001
+        },
+        "majority_not_correct": {
+          "definition": ">= 3 of 5 experts scored 0 or 1",
+          "tp": 1869,
+          "fp": 10006,
+          "fn": 384,
+          "tn": 35110,
+          "precision": 0.1574,
+          "recall": 0.8296,
+          "f1": 0.2646,
+          "false_alarm_rate": 0.2218
+        }
+      },
+      "flag_rate_by_wrong_votes": {
+        "0": 20.0,
+        "1": 50.4,
+        "2": 68.4,
+        "3": 77.9,
+        "4": 83.9,
+        "5": 87.5
+      },
+      "expert_vs_rest": {
+        "precision": 0.1223,
+        "recall": 0.8518,
+        "f1": 0.2139,
+        "false_alarm_rate": 0.2205
+      },
+      "age_groups": {
+        "adult": {
+          "tp": 1223,
+          "fp": 5189,
+          "fn": 255,
+          "tn": 19085,
+          "precision": 0.1907,
+          "recall": 0.8275,
+          "f1": 0.31,
+          "false_alarm_rate": 0.2138
+        },
+        "child": {
+          "tp": 646,
+          "fp": 4817,
+          "fn": 129,
+          "tn": 16025,
+          "precision": 0.1183,
+          "recall": 0.8335,
+          "f1": 0.2071,
+          "false_alarm_rate": 0.2311
+        }
+      }
+    },
+    "classifier_best_f1_threshold": {
+      "threshold": 0.2877,
+      "detection": {
+        "majority_wrong": {
+          "definition": ">= 3 of 5 experts scored 0 (main definition)",
+          "tp": 1167,
+          "fp": 1542,
+          "fn": 783,
+          "tn": 43877,
+          "precision": 0.4308,
+          "recall": 0.5985,
+          "f1": 0.501,
+          "false_alarm_rate": 0.034
+        },
+        "majority_wrong_vs_all_correct": {
+          "definition": ">= 3 of 5 experts scored 0, against phonemes all 5 scored 2 (others left out)",
+          "tp": 1167,
+          "fp": 797,
+          "fn": 783,
+          "tn": 37698,
+          "precision": 0.5942,
+          "recall": 0.5985,
+          "f1": 0.5963,
+          "false_alarm_rate": 0.0207
+        },
+        "any_wrong": {
+          "definition": ">= 1 of 5 experts scored 0",
+          "tp": 1688,
+          "fp": 1021,
+          "fn": 3563,
+          "tn": 41097,
+          "precision": 0.6231,
+          "recall": 0.3215,
+          "f1": 0.4241,
+          "false_alarm_rate": 0.0242
+        },
+        "majority_not_correct": {
+          "definition": ">= 3 of 5 experts scored 0 or 1",
+          "tp": 1263,
+          "fp": 1446,
+          "fn": 990,
+          "tn": 43670,
+          "precision": 0.4662,
+          "recall": 0.5606,
+          "f1": 0.5091,
+          "false_alarm_rate": 0.0321
+        }
+      },
+      "flag_rate_by_wrong_votes": {
+        "0": 2.4,
+        "1": 12.4,
+        "2": 26.3,
+        "3": 44.9,
+        "4": 55.3,
+        "5": 70.7
+      },
+      "expert_vs_rest": {
+        "precision": 0.4186,
+        "recall": 0.629,
+        "f1": 0.5026,
+        "false_alarm_rate": 0.0315
+      },
+      "age_groups": {
+        "adult": {
+          "tp": 856,
+          "fp": 786,
+          "fn": 622,
+          "tn": 23488,
+          "precision": 0.5213,
+          "recall": 0.5792,
+          "f1": 0.5487,
+          "false_alarm_rate": 0.0324
+        },
+        "child": {
+          "tp": 407,
+          "fp": 660,
+          "fn": 368,
+          "tn": 20182,
+          "precision": 0.3814,
+          "recall": 0.5252,
+          "f1": 0.4419,
+          "false_alarm_rate": 0.0317
+        }
+      }
+    },
+    "classifier_baseline_recall_threshold": {
+      "threshold": 0.0912,
+      "detection": {
+        "majority_wrong": {
+          "definition": ">= 3 of 5 experts scored 0 (main definition)",
+          "tp": 1583,
+          "fp": 4465,
+          "fn": 367,
+          "tn": 40954,
+          "precision": 0.2617,
+          "recall": 0.8118,
+          "f1": 0.3958,
+          "false_alarm_rate": 0.0983
+        },
+        "majority_wrong_vs_all_correct": {
+          "definition": ">= 3 of 5 experts scored 0, against phonemes all 5 scored 2 (others left out)",
+          "tp": 1583,
+          "fp": 2714,
+          "fn": 367,
+          "tn": 35781,
+          "precision": 0.3684,
+          "recall": 0.8118,
+          "f1": 0.5068,
+          "false_alarm_rate": 0.0705
+        },
+        "any_wrong": {
+          "definition": ">= 1 of 5 experts scored 0",
+          "tp": 2744,
+          "fp": 3304,
+          "fn": 2507,
+          "tn": 38814,
+          "precision": 0.4537,
+          "recall": 0.5226,
+          "f1": 0.4857,
+          "false_alarm_rate": 0.0784
+        },
+        "majority_not_correct": {
+          "definition": ">= 3 of 5 experts scored 0 or 1",
+          "tp": 1759,
+          "fp": 4289,
+          "fn": 494,
+          "tn": 40827,
+          "precision": 0.2908,
+          "recall": 0.7807,
+          "f1": 0.4238,
+          "false_alarm_rate": 0.0951
+        }
+      },
+      "flag_rate_by_wrong_votes": {
+        "0": 7.8,
+        "1": 29.9,
+        "2": 51.7,
+        "3": 65.7,
+        "4": 81.3,
+        "5": 90.1
+      },
+      "expert_vs_rest": {
+        "precision": 0.2448,
+        "recall": 0.8434,
+        "f1": 0.3794,
+        "false_alarm_rate": 0.0938
+      },
+      "age_groups": {
+        "adult": {
+          "tp": 1174,
+          "fp": 2338,
+          "fn": 304,
+          "tn": 21936,
+          "precision": 0.3343,
+          "recall": 0.7943,
+          "f1": 0.4705,
+          "false_alarm_rate": 0.0963
+        },
+        "child": {
+          "tp": 585,
+          "fp": 1951,
+          "fn": 190,
+          "tn": 18891,
+          "precision": 0.2307,
+          "recall": 0.7548,
+          "f1": 0.3534,
+          "false_alarm_rate": 0.0936
+        }
+      }
+    }
+  },
+  "feature_importance": [
+    {
+      "feature": "own_peak",
+      "ap_drop": 0.1427
+    },
+    {
+      "feature": "phoneme",
+      "ap_drop": 0.11
+    },
+    {
+      "feature": "accepted_mean",
+      "ap_drop": 0.0827
+    },
+    {
+      "feature": "word_position",
+      "ap_drop": 0.0544
+    },
+    {
+      "feature": "utt_margin_median",
+      "ap_drop": 0.0533
+    },
+    {
+      "feature": "window",
+      "ap_drop": 0.0478
+    },
+    {
+      "feature": "margin",
+      "ap_drop": 0.0422
+    },
+    {
+      "feature": "utt_flag_rate",
+      "ap_drop": 0.0266
+    },
+    {
+      "feature": "prev_margin",
+      "ap_drop": 0.013
+    },
+    {
+      "feature": "next_margin",
+      "ap_drop": 0.0129
+    },
+    {
+      "feature": "stress",
+      "ap_drop": 0.0079
+    },
+    {
+      "feature": "system",
+      "ap_drop": 0.0039
+    },
+    {
+      "feature": "accepted_peak",
+      "ap_drop": 0.0032
+    },
+    {
+      "feature": "blank_mean",
+      "ap_drop": 0.0016
+    },
+    {
+      "feature": "competitor_peak",
+      "ap_drop": 0.0009
+    },
+    {
+      "feature": "frames",
+      "ap_drop": 0.0
+    }
+  ]
+}

@@ -74,6 +74,10 @@ class PhonemeRecognizer:
         t = self.tokenizer
         return {"blank": t.pad_token_id, "unk": t.unk_token_id, "bos": t.bos_token_id, "eos": t.eos_token_id}
 
+    def decode(self, log_posteriors: np.ndarray) -> str:
+        """Greedy CTC decoding of log_posteriors(); the same output as transcribe()."""
+        return self.tokenizer.decode(log_posteriors.argmax(axis=-1).tolist())
+
     def log_posteriors(self, audio: np.ndarray) -> np.ndarray:
         """Frame-level log posteriors over the output symbols, shape (frames, vocab_size); 50 frames/s."""
         with torch.inference_mode():

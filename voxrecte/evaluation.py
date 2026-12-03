@@ -180,6 +180,13 @@ class DetectionScores:
         negatives = self.false_positives + self.true_negatives
         return self.false_positives / negatives if negatives else float("nan")
 
+    @classmethod
+    def from_decisions(cls, truth: Sequence[bool], flagged: Sequence[bool]) -> "DetectionScores":
+        """Counts from paired true labels and detector decisions."""
+        pairs = list(zip(map(bool, truth), map(bool, flagged)))
+        return cls(pairs.count((True, True)), pairs.count((False, True)), pairs.count((True, False)),
+                   pairs.count((False, False)))
+
     def as_dict(self) -> dict:
         """Counts and rounded rates for the JSON output."""
         return {"tp": self.true_positives, "fp": self.false_positives, "fn": self.false_negatives,

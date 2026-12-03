@@ -15,6 +15,8 @@ soundfile==0.14.0
 numpy==2.5.4
 scipy==1.18.1
 scikit-learn==1.9.1
+openpyxl==3.1.5
+av==19.0.2
 pyarrow==26.0.0
 
 # The project package itself, so that scripts and tests can import voxrecte.

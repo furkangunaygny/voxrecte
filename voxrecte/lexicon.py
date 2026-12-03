@@ -3,13 +3,17 @@
 resources/lexicon.tsv lists every pronunciation (ARPAbet with stress) a word has in the corpus,
 with its count. The most frequent one is the target pronunciation; the other same-length
 variants are accepted under rule R8.
+
+resources/lexicon_supplement.tsv adds CMU Pronouncing Dictionary entries for words of other read
+texts (the Speech Accent Archive paragraph) that speechocean762 does not contain; they are only
+used for words missing from lexicon.tsv.
 """
 
 from collections import Counter
 from collections.abc import Iterable
 from pathlib import Path
 
-from voxrecte.paths import LEXICON_PATH
+from voxrecte.paths import LEXICON_PATH, LEXICON_SUPPLEMENT_PATH
 from voxrecte.phonemes import strip_stress
 from voxrecte.text import words_of
 
@@ -39,14 +43,24 @@ def write_lexicon(counts: Counter, path: Path = LEXICON_PATH) -> None:
             f.write(f"{word}\t{phones}\t{count}\n")
 
 
-def load_lexicon(path: Path = LEXICON_PATH) -> dict[str, list[str]]:
-    """word -> pronunciations, most frequent first."""
-    lexicon: dict[str, list[str]] = {}
+def _read_entries(path: Path) -> dict[str, list[str]]:
+    """word -> pronunciations in file order (tab-separated, header row, word and phones first)."""
+    entries: dict[str, list[str]] = {}
     with open(path, encoding="utf-8") as f:
         next(f)  # header
         for line in f:
-            word, phones, _count = line.rstrip("\n").split("\t")
-            lexicon.setdefault(word, []).append(phones)
+            word, phones = line.rstrip("\n").split("\t")[:2]
+            entries.setdefault(word, []).append(phones)
+    return entries
+
+
+def load_lexicon(path: Path = LEXICON_PATH,
+                 supplement: Path | None = LEXICON_SUPPLEMENT_PATH) -> dict[str, list[str]]:
+    """word -> pronunciations, most frequent first; supplement entries only for words not in `path`."""
+    lexicon = _read_entries(path)
+    if supplement is not None and supplement.exists():
+        for word, pronunciations in _read_entries(supplement).items():
+            lexicon.setdefault(word, pronunciations)
     return lexicon
 
 

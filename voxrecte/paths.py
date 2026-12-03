@@ -14,6 +14,7 @@ RESOURCES_DIR = PROJECT_ROOT / "resources"
 
 MANIFEST_PATH = OUTPUTS_DIR / "speechocean762_manifest.csv"
 LEXICON_PATH = RESOURCES_DIR / "lexicon.tsv"
+LEXICON_SUPPLEMENT_PATH = RESOURCES_DIR / "lexicon_supplement.tsv"
 EXCLUDED_SENTENCES_PATH = RESOURCES_DIR / "excluded_sentences.csv"
 
 
@@ -35,6 +36,11 @@ def class_scores_path(data_dir: Path = DATA_DIR) -> Path:
 def models_dir(data_dir: Path = DATA_DIR) -> Path:
     """Trained classifiers."""
     return data_dir / "models"
+
+
+def speech_accent_archive_dir(data_dir: Path = DATA_DIR) -> Path:
+    """Speech Accent Archive samples (prepare_speech_accent_archive.py)."""
+    return data_dir / "speech_accent_archive"
 
 
 def features_dir(data_dir: Path = DATA_DIR) -> Path:

@@ -1,5 +1,5 @@
 {
-  "target": ">= 3 of 5 experts scored the phoneme 0",
+  "target": ">= 3 of 5 experts scored 0 (main definition)",
   "features": {
     "numeric": [
       "accepted_mean",
